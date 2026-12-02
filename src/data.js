@@ -14,15 +14,12 @@ const KW = {
 }
 export const guess = t => Object.keys(KW).find(k => KW[k].test(t)) || null
 export const catName = x => x.cat === 'Others' && x.other ? x.other : x.cat
-export const pal = () => {
-  const t = document.documentElement.dataset.theme
-  const dark = t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches
-  return dark ? {ink:'#F5F5F5',paper:'#0A0A0A',g:['#F5F5F5','#BDBDBD','#888','#555','#222']} : {ink:'#0A0A0A',paper:'#FFFFFF',g:['#0A0A0A','#555','#888','#BDBDBD','#FFFFFF']}
-}
-export const inr = n => '₹' + Math.round(n).toLocaleString('en-IN')
+export const pal = () => ({ink:'#FFFFFF',paper:'#000000',red:'#D71921',mute:'#8C8C8C',line:'#2A2A2A',g:['#D71921','#FFFFFF','#BDBDBD','#8C8C8C','#5C5C5C','#363636']})
+export const inr = n => (n < 0 ? '-' : '') + '₹' + Math.abs(Math.round(n)).toLocaleString('en-IN')
 export const today = () => new Date().toLocaleDateString('en-CA')
 export const ymOf = d => d.slice(0,7)
 export const sum = a => a.reduce((s,x) => s + x.amount, 0)
+export const validAmount = a => a > 0 && a < 1e9
 export const valid = (amount,text) => amount > 0 && amount < 1e9 && text.trim().length > 0 && text.length <= 60
 export const shift = (ym,n) => new Date(+ym.slice(0,4), +ym.slice(5) - 1 + n, 1).toLocaleDateString('en-CA').slice(0,7)
 export const label = ym => new Date(ym + '-01T00:00').toLocaleDateString('en-IN',{month:'long',year:'numeric'})

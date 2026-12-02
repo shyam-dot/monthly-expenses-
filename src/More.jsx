@@ -14,10 +14,10 @@ export function CatPie({items}){
   if(!data.length) return <p className="mute">No spending yet, so nothing to slice.</p>
   return <>
     <ResponsiveContainer width="100%" height={250}><PieChart>
-      <Pie isAnimationActive={false} data={data} dataKey="value" nameKey="name" outerRadius={74} stroke={c.ink} strokeWidth={2} label={d => d.percent > 0.07 ? d.name : ''} labelLine={false}>
-        {data.map((_,i) => <Cell key={i} fill={c.g[i % 5]}/>)}</Pie>
-      <Tooltip formatter={inr} contentStyle={{background:c.paper,border:'2px solid ' + c.ink,color:c.ink}}/></PieChart></ResponsiveContainer>
-    <ul className="legend">{data.map((d,i) => <li key={d.name}><i style={{background:c.g[i % 5]}}/><span>{d.name}{d.name === 'Others' && others && <small>{others}</small>}</span><b>{inr(d.value)}</b><small>{Math.round(d.value / total * 100)}%</small></li>)}</ul>
+      <Pie isAnimationActive={false} data={data} dataKey="value" nameKey="name" innerRadius={42} outerRadius={74} stroke={c.paper} strokeWidth={3} label={d => d.percent > 0.07 ? d.name : ''} labelLine={false}>
+        {data.map((_,i) => <Cell key={i} fill={c.g[i % 6]}/>)}</Pie>
+      <Tooltip formatter={inr} contentStyle={{background:'#161616',border:'1px solid ' + c.line,borderRadius:14,color:c.ink}} itemStyle={{color:c.ink}}/></PieChart></ResponsiveContainer>
+    <ul className="legend">{data.map((d,i) => <li key={d.name}><i style={{background:c.g[i % 6]}}/><span>{d.name}{d.name === 'Others' && others && <small>{others}</small>}</span><b>{inr(d.value)}</b><small>{Math.round(d.value / total * 100)}%</small></li>)}</ul>
   </>
 }
 
@@ -112,7 +112,7 @@ export function Reports({exp,inc,ym}){
   const rows = r === '1M'
     ? Array.from({length:new Date(y,m,0).getDate()},(_,i) => ({m:i + 1,Spent:sum(exp.filter(x => x.date === ym + '-' + String(i + 1).padStart(2,'0')))}))
     : months.map(k => { const s = sum(exp.filter(x => ymOf(x.date) === k)), i = sum(inc.filter(x => ymOf(x.date) === k)); return {m:k.slice(2),Income:i,Spent:s,Saved:i - s} })
-  const tip = {formatter:inr,contentStyle:{background:c.paper,border:'2px solid ' + c.ink,color:c.ink}}
+  const tip = {formatter:inr,contentStyle:{background:'#161616',border:'1px solid ' + c.line,borderRadius:14,color:c.ink},itemStyle:{color:c.ink},cursor:{fill:'#161616'}}
   const spent = sum(exp.filter(x => months.includes(ymOf(x.date)))), earned = sum(inc.filter(x => months.includes(ymOf(x.date))))
   return <>
     <div className="seg" role="group" aria-label="Report range">{['1M','6M','1Y'].map(k => <button key={k} className={r === k ? 'on' : ''} aria-pressed={r === k} onClick={() => setR(k)}>{k === '1M' ? '1 month' : k === '6M' ? '6 months' : '1 year'}</button>)}</div>
@@ -120,13 +120,13 @@ export function Reports({exp,inc,ym}){
     <section className="card"><h2>Where it went</h2><CatPie items={exp.filter(x => months.includes(ymOf(x.date)))}/></section>
     <section className="card">
       {r === '1M' ? <><h2>Spend by day</h2>
-        <ResponsiveContainer width="100%" height={200}><BarChart data={rows}><XAxis dataKey="m" interval={4}/><YAxis width={48}/><Tooltip {...tip}/><Bar isAnimationActive={false} dataKey="Spent" fill={c.ink}/></BarChart></ResponsiveContainer></>
+        <ResponsiveContainer width="100%" height={200}><BarChart data={rows}><XAxis dataKey="m" interval={4}/><YAxis width={48}/><Tooltip {...tip}/><Bar isAnimationActive={false} dataKey="Spent" fill={c.red} radius={[3,3,0,0]}/></BarChart></ResponsiveContainer></>
       : <><h2>Money in vs spent</h2>
         <ResponsiveContainer width="100%" height={220}><BarChart data={rows}><XAxis dataKey="m"/><YAxis width={48}/><Tooltip {...tip}/><Legend/>
-          <Bar isAnimationActive={false} dataKey="Income" fill={c.ink}/><Bar isAnimationActive={false} dataKey="Spent" fill={c.g[2]} stroke={c.ink}/></BarChart></ResponsiveContainer>
+          <Bar isAnimationActive={false} dataKey="Income" fill={c.ink} radius={[3,3,0,0]}/><Bar isAnimationActive={false} dataKey="Spent" fill={c.red} radius={[3,3,0,0]}/></BarChart></ResponsiveContainer>
         <h2>Savings trend</h2>
         <ResponsiveContainer width="100%" height={180}><LineChart data={rows}><XAxis dataKey="m"/><YAxis width={48}/><Tooltip {...tip}/>
-          <Line isAnimationActive={false} dataKey="Saved" stroke={c.ink} strokeWidth={3}/></LineChart></ResponsiveContainer></>}
+          <Line isAnimationActive={false} dataKey="Saved" stroke={c.ink} strokeWidth={3} dot={{r:3,fill:c.ink}}/></LineChart></ResponsiveContainer></>}
     </section>
   </>
 }
